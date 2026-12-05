@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeafTask — AI Task Manager (impacTCrew)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- CONTINUOUS GLOBAL BACKGROUND LAYER -->
+  <div class="bg-ambient-layer">
+    <div class="bird bird-1"></div>
+    <div class="bird bird-2"></div>
+    <div class="bird bird-3"></div>
+
+    <div class="floating-alphabet alpha-1">A</div>
+    <div class="floating-alphabet alpha-2">T</div>
+    <div class="floating-alphabet alpha-3">L</div>
+    <div class="floating-alphabet alpha-4">X</div>
+    <div class="floating-alphabet alpha-5">E</div>
+  </div>
+
+  <!-- INTRO SCREEN OVERLAY -->
+  <div id="intro-overlay">
+    <button id="skip-intro-btn" onclick="skipIntro()">Skip Intro ⏭</button>
+
+    <div id="game-container">
+      <div id="instruction-text">Drag pending tasks into the submission box!</div>
+      <div class="elements-area">
+        <div id="dustbin">📥</div>
+        <div id="garbage-target" class="garbage-item" draggable="true">📄</div>
+      </div>
+    </div>
+
+    <div id="post-game-message">Manually tracking endless tasks and priorities takes forever. Click continue to bring order to the chaos.</div>
+    <div id="cinematic-text-box"></div>
+    <button id="dynamic-action-btn">CONTINUE</button>
+  </div>
+
+  <!-- USERNAME & PASSWORD AUTH OVERLAY SCREEN -->
+  <div id="auth-overlay">
+    <div class="auth-card">
+      <h2>Workspace Access</h2>
+      <p>Manage your tasks using a username and a secure password (min. 6 characters).</p>
+
+      <div class="auth-grid">
+        <div class="auth-section">
+          <h3>✨ Create New Account</h3>
+          <input type="text" id="newUserInput" class="auth-input" placeholder="Choose username..." />
+          <input type="password" id="newPassInput" class="auth-input" placeholder="Password (min 6 chars)..." />
+          <button class="auth-btn" onclick="handleCreateAccount()">Register &amp; Enter</button>
+        </div>
+
+        <div class="auth-section">
+          <h3>🔑 Existing Account Login</h3>
+          <input type="text" id="existingUserInput" class="auth-input" placeholder="Enter username..." />
+          <input type="password" id="existingPassInput" class="auth-input" placeholder="Enter password..." />
+          <button class="auth-btn auth-btn-secondary" onclick="handleLoginAccount()">Login</button>
+        </div>
+      </div>
+
+      <div id="auth-error"></div>
+    </div>
+  </div>
+
+  <!-- MAIN WEBSITE CONTENT -->
+  <div id="main-content">
+    <div class="cyber-grid-bg"></div>
+
+    <main class="app">
+      <header>
+        <div class="brand">
+          <div class="logo">✓</div>
+          <div>
+            <h1 class="constant-lime">LeafTask</h1>
+            <p class="subtitle">Simple tasks, smarter priorities.</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="date" id="today"></div>
+          <div class="profile-logo-btn" onclick="openModal('profile-modal')" title="View Account Profile">👤</div>
+        </div>
+      </header>
+
+      <section class="grid">
+        <!-- LEFT COLUMN: Task Form + Exam Countdown Card -->
+        <div>
+          <div class="card rainbow-border" id="card1">
+            <h2>Add a new task</h2>
+            <form id="taskForm">
+              <label for="title">Task</label>
+              <input id="title" required placeholder="e.g. Finish project presentation" />
+
+              <label for="notes">Details</label>
+              <textarea id="notes" placeholder="What needs to be done?"></textarea>
+
+              <div class="row">
+                <div>
+                  <label for="due">Due date</label>
+                  <input id="due" type="date" />
+                </div>
+                <div>
+                  <label for="reminder">Reminder</label>
+                  <input id="reminder" type="datetime-local" />
+                </div>
+              </div>
+
+              <label for="priority">Priority</label>
+              <select id="priority">
+                <option value="auto">Let AI suggest</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+
+              <!-- Repeat Task Settings Box -->
+              <div class="repeat-container">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="repeatToggle" />
+                  <span>Repeat &amp; remind regularly</span>
+                </label>
+
+                <div id="repeatOptions" class="repeat-options">
+                  <select id="repeatFrequency">
+                    <option value="daily">Every Day</option>
+                    <option value="weekly">Every Week</option>
+                    <option value="custom">Custom Days</option>
+                  </select>
+
+                  <div id="customRow" class="custom-row">
+                    <input type="number" id="customDays" min="1" value="3" placeholder="Days" style="width: 80px;" />
+                    <span style="font-size: 12px; color: #aaaaaa;">days interval</span>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="ai-btn" id="aiSuggest">✨ Suggest priority with AI</button>
+              <button class="primary" type="submit">+ Add task</button>
+              <div class="hint">
+                <b>AI demo:</b> priority is estimated from urgency, due date, and keywords.
+              </div>
+            </form>
+          </div>
+
+          <!-- Exam Countdown Viewer Card -->
+          <div class="card rainbow-border" id="examCard">
+            <h2>⏳ Exam Countdown</h2>
+            <input type="text" id="examNameInput" class="auth-input" placeholder="Exam Name (e.g. Sem Finals)" style="margin-bottom:8px;" />
+            <input type="date" id="examDateInput" class="auth-input" onchange="saveExamTarget()" />
+            <div class="exam-display">
+              <div>
+                <div id="examTitleDisplay" style="font-size: 14px; font-weight: bold;">No exam set</div>
+                <div style="font-size: 11px; color: #888;">Countdown active</div>
+              </div>
+              <div class="exam-countdown-num" id="examDaysDisplay">-- days</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Tasks List + Clubs Section -->
+        <div>
+          <div class="card rainbow-border" id="card2">
+            <div class="toolbar">
+              <input class="filter" id="search" placeholder="🔎 Search tasks..." />
+              <select id="filter">
+                <option value="all">All tasks</option>
+                <option value="active">Active</option>
+                <option value="done">Completed</option>
+                <option value="high">High priority</option>
+              </select>
+            </div>
+
+            <div class="stats">
+              <span class="stat" id="totalStat">0 total</span>
+              <span class="stat" id="openStat">0 open</span>
+              <span class="stat" id="highStat">0 high priority</span>
+            </div>
+
+            <div id="aiBox" class="ai-box">
+              <div class="ai-title">✨ AI priority suggestion</div>
+              <div class="ai-text" id="aiText"></div>
+            </div>
+
+            <div id="taskList" class="task-list"></div>
+          </div>
+
+          <!-- Clubs & Events Section -->
+          <div class="card rainbow-border">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h2 style="margin:0;">🎪 Clubs &amp; Society Events</h2>
+              <button class="auth-btn" style="width: auto; padding: 6px 12px; font-size: 12px;" onclick="openModal('clubs-modal')">+ Add Event</button>
+            </div>
+            <div id="dashboardClubsList" class="clubs-list" style="max-height: 180px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTTOM-RIGHT DOCK BUTTONS -->
+  <div id="bottom-right-dock">
+    <button class="dock-btn" onclick="openModal('timetable-modal')">📅 Timetable</button>
+    <button class="dock-btn" onclick="openModal('attendance-modal')">📊 Attendance</button>
+    <button class="dock-btn" onclick="openModal('clubs-modal')">🎪 Clubs</button>
+    <button class="dock-btn logout-dock-btn" onclick="logoutWorkspace()">Log Out 🚪</button>
+  </div>
+
+  <!-- PROFILE MODAL POPUP -->
+  <div id="profile-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeModal('profile-modal')">✕</button>
+      <h3>Account &amp; Settings</h3>
+
+      <div class="profile-info-row">
+        <span>Username:</span>
+        <span id="modalUsername">@user</span>
+      </div>
+      <div class="profile-info-row">
+        <span>Total Tasks:</span>
+        <span id="modalTaskCount">0</span>
+      </div>
+
+      <div class="profile-settings-group">
+        <h4>Outer Background Theme</h4>
+        <div class="setting-toggle-row">
+          <span>Day Mode (White Outer Background)</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="themeToggle" onchange="toggleThemeMode()">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-toggle-row">
+          <span>Rainbow Card Borders</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="rainbowToggle" checked onchange="toggleRainbowBorders()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="profile-settings-group">
+        <h4>Change Account Password</h4>
+        <input type="password" id="newChangePass" class="auth-input" placeholder="New password (min 6 chars)..." />
+        <button class="auth-btn" onclick="handleChangePassword()">Update Password</button>
+        <div id="profile-msg" style="font-size: 12px; margin-top: 8px; text-align: center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMETABLE MODAL POPUP -->
+  <div id="timetable-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeModal('timetable-modal')">✕</button>
+      <h3>Weekly Timetable</h3>
+      <p style="font-size: 12px; color: #aaa; margin-bottom: 12px;">Add your lectures or daily schedule.</p>
+
+      <input type="text" id="ttDay" class="auth-input" placeholder="Day (e.g. Monday)..." />
+      <input type="text" id="ttSubject" class="auth-input" placeholder="Subject &amp; Time (e.g. Data Structures @ 10:00 AM)..." />
+      <button class="auth-btn" onclick="addTimetableEntry()">+ Add Schedule</button>
+
+      <div id="timetableList" class="table-list"></div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE MANAGER MODAL POPUP -->
+  <div id="attendance-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeModal('attendance-modal')">✕</button>
+      <h3>Attendance Manager</h3>
+      <p style="font-size: 12px; color: #aaa; margin-bottom: 12px;">Tracks subject-wise attendance (Alerts if below 75%).</p>
+
+      <input type="text" id="attSubject" class="auth-input" placeholder="Subject Name..." />
+      <div class="row">
+        <div>
+          <input type="number" id="attAttended" class="auth-input" placeholder="Attended" min="0" />
+        </div>
+        <div>
+          <input type="number" id="attTotal" class="auth-input" placeholder="Total Classes" min="0" />
+        </div>
+      </div>
+      <button class="auth-btn" onclick="addAttendanceEntry()">+ Add Subject</button>
+
+      <div id="attendanceList" class="attendance-list"></div>
+    </div>
+  </div>
+
+  <!-- CLUBS & EVENTS MODAL POPUP -->
+  <div id="clubs-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeModal('clubs-modal')">✕</button>
+      <h3>Clubs &amp; Society Events</h3>
+      <p style="font-size: 12px; color: #aaa; margin-bottom: 12px;">Log upcoming club fests, hackathons, or meetings.</p>
+
+      <input type="text" id="clubName" class="auth-input" placeholder="Club / Society Name..." />
+      <input type="text" id="clubEvent" class="auth-input" placeholder="Event Title &amp; Details..." />
+      <input type="date" id="clubDate" class="auth-input" />
+      <button class="auth-btn" onclick="addClubEventEntry()">+ Add Club Event</button>
+
+      <div id="clubsList" class="clubs-list"></div>
+    </div>
+  </div>
+
+  <!-- POPUPS -->
+  <div id="intro-popup" class="floating-popup">
+    <span>Missed the opening?</span>
+    <button class="popup-btn" onclick="resetIntro()">Watch Intro</button>
+    <button class="popup-close" onclick="closePopup1()">✕</button>
+  </div>
+
+  <div id="crew-popup" class="floating-popup">
+    <span>Created with passion by <b>impacTCrew</b></span>
+    <button class="popup-close" onclick="closePopup2()">✕</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
